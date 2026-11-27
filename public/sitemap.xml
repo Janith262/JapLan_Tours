@@ -12,6 +12,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.japlantours.com/?lang=en"/>
   </url>
 
+  <!-- Memories -->
+  <url>
+    <loc>https://www.japlantours.com/memories</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- Tours / Packages -->
   <url>
     <loc>https://www.japlantours.com/tours</loc>

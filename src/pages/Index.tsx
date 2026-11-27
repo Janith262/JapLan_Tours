@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import MemoriesSection from "@/components/MemoriesSection";
 import ReviewHighlights from "@/components/ReviewHighlights";
 import HistorySection from "@/components/HistorySection";
 import ScheduledTours from "@/components/ScheduledTours";
@@ -15,6 +16,7 @@ const Index = () => {
     <div className="min-h-screen">
       <Navbar />
       <Hero />
+      <MemoriesSection />
       <ReviewHighlights />
       <OrganizerSection />
       <HistorySection />

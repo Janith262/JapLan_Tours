@@ -24,10 +24,11 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4 text-background/90">{t("footer.quick_links")}</h4>
             <div className="space-y-2 text-sm text-background/60">
-              <a href="#history" className="block hover:text-accent transition-colors">{t("footer.heritage")}</a>
-              <a href="#tour-builder" className="block hover:text-accent transition-colors">{t("footer.build_tour")}</a>
-              <a href="#testimonials" className="block hover:text-accent transition-colors">{t("footer.reviews")}</a>
-              <a href="#faq" className="block hover:text-accent transition-colors">{t("footer.faq")}</a>
+              <a href="/#history" className="block hover:text-accent transition-colors">{t("footer.heritage")}</a>
+              <a href="/#tour-builder" className="block hover:text-accent transition-colors">{t("footer.build_tour")}</a>
+              <a href="/#testimonials" className="block hover:text-accent transition-colors">{t("footer.reviews")}</a>
+              <a href="/memories" className="block hover:text-accent transition-colors">{t("navbar.memories")}</a>
+              <a href="/#faq" className="block hover:text-accent transition-colors">{t("footer.faq")}</a>
             </div>
           </div>
 

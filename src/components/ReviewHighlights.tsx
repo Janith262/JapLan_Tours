@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Star, BadgeCheck, Quote, ArrowRight, X } from "lucide-react";
+import { Star, Quote, ArrowRight, X } from "lucide-react";
 import { useLanguage } from "@/context/useLanguage";
-import { useAdminData, formatReviewLocation, getReviewDate, formatReviewDateTime } from "@/hooks/useAdminData";
-import { getReviewDisplayImages } from "@/lib/reviewPhotos";
+import { formatReviewDateTime } from "@/hooks/useAdminData";
+import { useCombinedReviews } from "@/hooks/useCombinedReviews";
+import { GoogleIcon, ReviewerPhoto, ReviewSourceBadge } from "@/components/reviews/ReviewParts";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 // How many reviews this short section shows. Every review is in the full
@@ -12,20 +13,16 @@ const HIGHLIGHT_COUNT = 3;
 
 const ReviewHighlights = () => {
   const { t, language } = useLanguage();
-  const { reviews, isLoadingReviews } = useAdminData({ loadReviews: true, loadSites: false, loadScheduled: false });
+  // Website reviews and Google reviews together, newest first
+  const { reviews, averageRating, totalCount, websiteCount, googleCount, googleProfileUrl, isLoading } = useCombinedReviews();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const approved = reviews.filter((r) => r.status === "approved");
-  // Reviews arrive newest first, so this shows the latest approved reviews
-  const highlights = approved.slice(0, HIGHLIGHT_COUNT);
-  const averageRating = approved.length
-    ? approved.reduce((sum, r) => sum + r.rating, 0) / approved.length
-    : 0;
+  const highlights = reviews.slice(0, HIGHLIGHT_COUNT);
 
-  // Nothing approved yet: hide the section instead of showing an empty block
-  if (!isLoadingReviews && approved.length === 0) return null;
+  // No reviews yet: hide the section instead of showing an empty block
+  if (!isLoading && reviews.length === 0) return null;
 
-  const showSkeleton = isLoadingReviews && approved.length === 0;
+  const showSkeleton = isLoading;
 
   return (
     <section id="review-highlights" className="py-24 bg-background">
@@ -41,21 +38,32 @@ const ReviewHighlights = () => {
             {t("highlights.title")}
           </h2>
 
-          {approved.length > 0 && (
-            <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-card/60 px-5 py-2">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    className={i < Math.round(averageRating) ? "fill-accent text-accent" : "text-muted-foreground/30"}
-                  />
-                ))}
+          {!isLoading && totalCount > 0 && (
+            <div className="flex flex-col items-center gap-2">
+              <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-card/60 px-5 py-2">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      size={16}
+                      className={i < Math.round(averageRating) ? "fill-accent text-accent" : "text-muted-foreground/30"}
+                    />
+                  ))}
+                </div>
+                <span className="font-semibold text-foreground">{averageRating.toFixed(1)}</span>
+                <span className="text-sm text-muted-foreground">
+                  {t("highlights.summary").replace("{count}", String(totalCount))}
+                </span>
               </div>
-              <span className="font-semibold text-foreground">{averageRating.toFixed(1)}</span>
-              <span className="text-sm text-muted-foreground">
-                {t("highlights.summary").replace("{count}", String(approved.length))}
-              </span>
+              {/* Where the reviews come from, once Google is connected */}
+              {googleCount > 0 && (
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <GoogleIcon size={14} />
+                  {t("reviews.breakdown")
+                    .replace("{website}", String(websiteCount))
+                    .replace("{google}", String(googleCount))}
+                </p>
+              )}
             </div>
           )}
         </motion.div>
@@ -74,12 +82,10 @@ const ReviewHighlights = () => {
                 </div>
               ))
             : highlights.map((review, i) => {
-                // Guestbook letters were typed up later, so their createdAt is not when they were written
-                const date = review.source === "guestbook" ? null : getReviewDate(review.createdAt);
-                const images = getReviewDisplayImages(review);
+                const { date, images } = review;
                 return (
                 <motion.article
-                  key={review.id}
+                  key={review.key}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -95,7 +101,7 @@ const ReviewHighlights = () => {
                   </div>
 
                   <p className="text-foreground leading-relaxed mb-6 whitespace-pre-line line-clamp-6">
-                    {review.comment}
+                    {review.text}
                   </p>
 
                   {images.length > 0 && (
@@ -114,21 +120,19 @@ const ReviewHighlights = () => {
                   )}
 
                   <div className="mt-auto pt-4 border-t border-border/50 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-foreground text-sm truncate">{review.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {review.source === "guestbook" ? t("testimonials.guestbook") : formatReviewLocation(review)}
-                      </p>
-                      {date && (
-                        <time dateTime={date.toISOString()} className="block text-[11px] text-muted-foreground/80 mt-0.5">
-                          {formatReviewDateTime(date, language)}
-                        </time>
-                      )}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ReviewerPhoto review={review} />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-foreground text-sm truncate">{review.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{review.location}</p>
+                        {date && (
+                          <time dateTime={date.toISOString()} className="block text-[11px] text-muted-foreground/80 mt-0.5">
+                            {formatReviewDateTime(date, language)}
+                          </time>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1 text-secondary shrink-0">
-                      <BadgeCheck size={16} />
-                      <span className="text-xs font-medium">{t("testimonials.verified_trip")}</span>
-                    </div>
+                    <ReviewSourceBadge review={review} googleUrl={googleProfileUrl} />
                   </div>
                 </motion.article>
                 );

@@ -170,6 +170,13 @@ export const translations = {
     "highlights.summary": "Average rating from {count} reviews",
     "highlights.read_all": "Read all reviews",
 
+    // Google Business Profile reviews (shown with the website reviews)
+    "reviews.breakdown": "{website} on our website · {google} on Google",
+    "reviews.google_review": "Google review",
+    "reviews.google_anonymous": "Google user",
+    "reviews.google_reply": "Reply from JapLan Tours",
+    "reviews.write_google": "Review us on Google",
+
     // Memories
     "navbar.memories": "Memories",
     "memories.tagline": "Memories",
@@ -255,6 +262,12 @@ export const translations = {
     "review_form.cancel": "Cancel",
     "review_form.success_title": "Thank you!",
     "review_form.success_desc": "Your review has been submitted successfully.",
+    "review_form.google_title": "Share it on Google too?",
+    "review_form.google_text": "Your review helps other travelers find us. Tap below to copy your review and open our Google page.",
+    "review_form.google_button": "Copy review & open Google",
+    "review_form.google_copied_form": "Copied! Paste it into the review box on Google.",
+    "review_form.google_copied_profile": "Copied! On Google, tap “Write a review” and paste it.",
+    "review_form.done": "Done",
 
     // FAQ Section
     "faq.tagline": "FAQ",
@@ -479,6 +492,13 @@ export const translations = {
     "highlights.summary": "{count}件の口コミの平均評価",
     "highlights.read_all": "すべての口コミを見る",
 
+    // Google Business Profile reviews (shown with the website reviews)
+    "reviews.breakdown": "サイト {website}件・Google {google}件",
+    "reviews.google_review": "Googleの口コミ",
+    "reviews.google_anonymous": "Googleユーザー",
+    "reviews.google_reply": "JapLan Toursからの返信",
+    "reviews.write_google": "Googleで口コミを書く",
+
     // Memories
     "navbar.memories": "思い出",
     "memories.tagline": "Memories",
@@ -564,6 +584,12 @@ export const translations = {
     "review_form.cancel": "キャンセル",
     "review_form.success_title": "ありがとうございます！",
     "review_form.success_desc": "レビューが正常に送信されました。",
+    "review_form.google_title": "Googleにも投稿しませんか？",
+    "review_form.google_text": "あなたの口コミは、これからスリランカを旅する方の参考になります。下のボタンで口コミをコピーして、Googleのページを開けます。",
+    "review_form.google_button": "コピーしてGoogleを開く",
+    "review_form.google_copied_form": "コピーしました！Googleの口コミ欄に貼り付けてください。",
+    "review_form.google_copied_profile": "コピーしました！Googleで「クチコミを書く」を押して貼り付けてください。",
+    "review_form.done": "閉じる",
 
     // FAQ Section
     "faq.tagline": "よくある質問",

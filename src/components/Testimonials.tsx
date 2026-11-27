@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Star, BadgeCheck, MessageSquarePlus, CheckCircle2, ImagePlus, X } from "lucide-react";
+import { Star, MessageSquarePlus, CheckCircle2, ImagePlus, X, Check } from "lucide-react";
 import { useLanguage } from "@/context/useLanguage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +15,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useAdminData, formatReviewLocation, getReviewDate, formatReviewDateTime } from "@/hooks/useAdminData";
-import { getReviewDisplayImages } from "@/lib/reviewPhotos";
+import { useAdminData, formatReviewDateTime } from "@/hooks/useAdminData";
+import { useCombinedReviews } from "@/hooks/useCombinedReviews";
+import { GoogleIcon, ReviewerPhoto, ReviewReply, ReviewSourceBadge } from "@/components/reviews/ReviewParts";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Drawer, DrawerContent, DrawerTrigger, DrawerTitle, DrawerHeader, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
 import { db } from "@/lib/firebase";
@@ -25,9 +26,12 @@ import { collection, addDoc } from "firebase/firestore";
 const Testimonials = () => {
   const { t, language } = useLanguage();
   const isMobile = useIsMobile();
-  const { addReview, reviews: customReviews } = useAdminData({ loadReviews: true, loadSites: false, loadScheduled: false });
+  const { addReview } = useAdminData({ loadReviews: false, loadSites: false, loadScheduled: false });
+  // Approved website reviews and Google reviews together, newest first
+  const { reviews: displayReviews, googleProfileUrl, googleReviewUrl, googleReviewFormDirect } = useCombinedReviews();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [copiedForGoogle, setCopiedForGoogle] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   // Form State
@@ -152,12 +156,17 @@ const Testimonials = () => {
       console.error("Failed to enqueue email alert", err);
     }
 
-    // Simulate submission flow and close
-    setTimeout(() => {
-      setIsOpen(false);
+    // The thank-you screen stays open so the guest can also post on Google;
+    // the form is reset when they close it (handleOpenChange).
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open && isSubmitted) {
+      // Wait for the close animation before clearing the form
       setTimeout(() => {
         setIsSubmitted(false);
-        // Reset form
+        setCopiedForGoogle(false);
         setName("");
         setCountry("");
         setCity("");
@@ -166,22 +175,38 @@ const Testimonials = () => {
         setImages([]);
         setBlurFacesRequested(false);
       }, 300);
-    }, 2000);
+    }
   };
 
-  // Only use approved custom reviews from Firestore
-  const displayReviews = customReviews
-    .filter(r => r.status === "approved")
-    .map(r => ({
-      name: r.name,
-      rating: r.rating,
-      text: r.comment,
-      location: r.source === "guestbook" ? t("testimonials.guestbook") : formatReviewLocation(r),
-      // Guestbook letters were typed up later, so their createdAt is not when they were written
-      date: r.source === "guestbook" ? null : getReviewDate(r.createdAt),
-      // Approved photos, else original photos, else the guestbook letter photo
-      images: getReviewDisplayImages(r)
-    }));
+  // Copy the review so the guest only has to paste it on Google. Google only
+  // accepts reviews posted by the guests themselves, so we can't post it for them.
+  const copyReviewForGoogle = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const text = comment.trim();
+    const container = e.currentTarget.parentElement ?? document.body;
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      container.appendChild(area);
+      area.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      area.remove();
+      if (ok) setCopiedForGoogle(true);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => setCopiedForGoogle(true), fallback);
+    } else {
+      fallback();
+    }
+    // The link itself opens Google in a new tab
+  };
 
   const renderFormBody = (mobile: boolean) => {
     if (isSubmitted) {
@@ -206,6 +231,37 @@ const Testimonials = () => {
             <DialogTitle className="text-2xl font-serif text-foreground">{t("review_form.success_title")}</DialogTitle>
           )}
           <p className="text-muted-foreground">{t("review_form.success_desc")}</p>
+
+          {/* Invite every guest (whatever their rating) to post the same review on Google */}
+          {comment.trim() && (
+            <div className="w-full mt-4 rounded-2xl border border-border bg-muted/40 p-5 text-left space-y-3">
+              <p className="flex items-center gap-2 font-semibold text-foreground">
+                <GoogleIcon size={18} />
+                {t("review_form.google_title")}
+              </p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{t("review_form.google_text")}</p>
+              <a
+                href={googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={copyReviewForGoogle}
+                className="flex w-full items-center justify-center gap-2 h-11 px-4 rounded-xl border border-border bg-card text-foreground font-medium transition-all hover:border-accent hover:shadow-md"
+              >
+                <GoogleIcon size={18} />
+                {t("review_form.google_button")}
+              </a>
+              {copiedForGoogle && (
+                <p className="flex items-start gap-1.5 text-xs font-medium text-[#06C755]">
+                  <Check size={14} className="mt-0.5 shrink-0" />
+                  {t(googleReviewFormDirect ? "review_form.google_copied_form" : "review_form.google_copied_profile")}
+                </p>
+              )}
+            </div>
+          )}
+
+          <Button type="button" variant="outline" className="mt-2" onClick={() => handleOpenChange(false)}>
+            {t("review_form.done")}
+          </Button>
         </div>
       );
     }
@@ -406,7 +462,7 @@ const Testimonials = () => {
           <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
             {displayReviews.map((review, i) => (
               <motion.div
-                key={review.name + i}
+                key={review.key}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -418,7 +474,9 @@ const Testimonials = () => {
                     <Star key={idx} size={16} className="fill-accent" />
                   ))}
                 </div>
-                <p className="text-foreground text-lg mb-6 leading-relaxed italic border-l-4 border-accent/30 pl-4">"{review.text}"</p>
+                <p className="text-foreground text-lg mb-6 leading-relaxed italic border-l-4 border-accent/30 pl-4 whitespace-pre-line">"{review.text}"</p>
+
+                <ReviewReply reply={review.reply} />
 
                 {review.images && review.images.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto pb-4 mb-4 snap-x no-scrollbar">
@@ -435,20 +493,20 @@ const Testimonials = () => {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-foreground text-sm">{review.name}</p>
-                    <p className="text-xs text-muted-foreground">{review.location}</p>
-                    {review.date && (
-                      <time dateTime={review.date.toISOString()} className="block text-[11px] text-muted-foreground/80 mt-0.5">
-                        {formatReviewDateTime(review.date, language)}
-                      </time>
-                    )}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ReviewerPhoto review={review} />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-foreground text-sm">{review.name}</p>
+                      <p className="text-xs text-muted-foreground">{review.location}</p>
+                      {review.date && (
+                        <time dateTime={review.date.toISOString()} className="block text-[11px] text-muted-foreground/80 mt-0.5">
+                          {formatReviewDateTime(review.date, language)}
+                        </time>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 text-secondary">
-                    <BadgeCheck size={16} />
-                    <span className="text-xs font-medium">{t("testimonials.verified_trip")}</span>
-                  </div>
+                  <ReviewSourceBadge review={review} googleUrl={googleProfileUrl} />
                 </div>
               </motion.div>
             ))}
@@ -459,9 +517,9 @@ const Testimonials = () => {
           </div>
         )}
 
-        <div className="mt-16 flex justify-center">
+        <div className="mt-16 flex flex-wrap items-center justify-center gap-4">
           {isMobile ? (
-            <Drawer open={isOpen} onOpenChange={setIsOpen}>
+            <Drawer open={isOpen} onOpenChange={handleOpenChange}>
               <DrawerTrigger asChild>
                 <Button size="lg" className="gap-2 bg-accent text-accent-foreground hover:brightness-110 font-medium px-8 h-12 rounded-xl shadow-lg border-none text-base transition-all hover:scale-105">
                   <MessageSquarePlus size={20} />
@@ -475,7 +533,7 @@ const Testimonials = () => {
               </DrawerContent>
             </Drawer>
           ) : (
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <Dialog open={isOpen} onOpenChange={handleOpenChange}>
               <DialogTrigger asChild>
                 <Button size="lg" className="gap-2 bg-accent text-accent-foreground hover:brightness-110 font-medium px-8 h-12 rounded-xl shadow-lg border-none text-base transition-all hover:scale-105">
                   <MessageSquarePlus size={20} />
@@ -487,6 +545,17 @@ const Testimonials = () => {
               </DialogContent>
             </Dialog>
           )}
+
+          {/* Reviews written on Google also appear here automatically */}
+          <a
+            href={googleReviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 h-12 px-8 rounded-xl border border-border bg-card/60 text-foreground font-medium text-base transition-all hover:border-accent hover:shadow-md"
+          >
+            <GoogleIcon size={18} />
+            {t("reviews.write_google")}
+          </a>
         </div>
 
         {/* Image Preview Modal */}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ReviewsManager from "@/components/admin/ReviewsManager";
+import GoogleReviewsStatus from "@/components/admin/GoogleReviewsStatus";
 import SitesManager from "@/components/admin/SitesManager";
 import ScheduledToursManager from "@/components/admin/ScheduledToursManager";
 import { useToast } from "@/components/ui/use-toast";
@@ -173,7 +174,12 @@ const Admin = () => {
           
           {/* Main Content Area */}
           <div className="flex-1 bg-card rounded-2xl shadow-sm border border-border p-6 md:p-8">
-            {activeTab === "reviews" && <ReviewsManager />}
+            {activeTab === "reviews" && (
+              <>
+                <GoogleReviewsStatus />
+                <ReviewsManager />
+              </>
+            )}
             {activeTab === "sites" && <SitesManager />}
             {activeTab === "scheduledTours" && <ScheduledToursManager />}
           </div>

@@ -59,6 +59,10 @@ const Footer = () => {
 
         <div className="border-t border-background/10 pt-8 text-center text-xs text-background/40">
           © {new Date().getFullYear()} {t("footer.copyright")}
+          <span className="mx-2">·</span>
+          <a href="/privacy" className="hover:text-accent transition-colors">
+            {t("footer.privacy")}
+          </a>
         </div>
       </div>
     </footer>

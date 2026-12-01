@@ -90,6 +90,7 @@ export const translations = {
     "footer.phone": "+94 764345711",
     "footer.location": "Colombo, Sri Lanka",
     "footer.copyright": "JapLan Tours. All rights reserved.",
+    "footer.privacy": "Privacy Policy",
 
     // Organizer
     "organizer.tagline": "Your Guide",
@@ -412,6 +413,7 @@ export const translations = {
     "footer.phone": "+94 764345711",
     "footer.location": "コロンボ、スリランカ",
     "footer.copyright": "JapLan Tours。著作権所有。",
+    "footer.privacy": "プライバシーポリシー",
 
     // Organizer
     "organizer.tagline": "あなたのガイド",

@@ -17,6 +17,23 @@ export const translations = {
     "hero.flair": "Experience the Legend of Sri Lanka",
     "hero.cta": "Plan Your Custom Tour",
 
+    // Hero slideshow: text shown with each background photo (slide 1 uses hero.tagline/title/subtitle)
+    "hero.s2.tagline": "Hill Country · Tea Plantations",
+    "hero.s2.title": "Wander Through Emerald Tea Hills",
+    "hero.s2.subtitle": "Visit a tea factory and taste Ceylon tea where it is grown",
+    "hero.s3.tagline": "Ella · Nine Arches Bridge",
+    "hero.s3.title": "Ride the Famous Hill-Country Train",
+    "hero.s3.subtitle": "Watch the blue train cross the Nine Arches Bridge above the jungle",
+    "hero.s4.tagline": "National Parks · Wildlife Safari",
+    "hero.s4.title": "Meet Sri Lanka's Wild Elephants",
+    "hero.s4.subtitle": "Jeep safaris to see wild elephants up close in their jungle home",
+    "hero.s5.tagline": "Mirissa · South Coast",
+    "hero.s5.title": "Relax on Golden Southern Beaches",
+    "hero.s5.subtitle": "Palm-lined bays, fresh seafood and whale watching in season",
+    "hero.s6.tagline": "Unawatuna · Jungle Beach",
+    "hero.s6.title": "Dive into Turquoise Waters",
+    "hero.s6.subtitle": "Swim and snorkel on the jungle-fringed southern coast",
+
     // Tour Builder
     "tour.tagline": "Design Your Journey",
     "tour.title": "Custom Tour Builder",
@@ -339,6 +356,23 @@ export const translations = {
     "hero.subtitle": "JapLan Toursによる厳選された文化的な旅",
     "hero.flair": "スリランカの伝説を体験",
     "hero.cta": "カスタムツアーを計画する",
+
+    // Hero slideshow: text shown with each background photo (slide 1 uses hero.tagline/title/subtitle)
+    "hero.s2.tagline": "高原地帯・紅茶畑",
+    "hero.s2.title": "緑あふれる茶畑を歩く",
+    "hero.s2.subtitle": "紅茶工場を訪ね、産地でセイロンティーを味わう",
+    "hero.s3.tagline": "エッラ・ナインアーチブリッジ",
+    "hero.s3.title": "憧れの高原列車の旅へ",
+    "hero.s3.subtitle": "ジャングルに架かるナインアーチブリッジを渡る青い列車を眺めて",
+    "hero.s4.tagline": "国立公園・野生動物サファリ",
+    "hero.s4.title": "野生のゾウに会いに行く",
+    "hero.s4.subtitle": "ジープサファリで、ジャングルに暮らす野生のゾウを間近に",
+    "hero.s5.tagline": "ミリッサ・南海岸",
+    "hero.s5.title": "黄金のビーチでくつろぐ",
+    "hero.s5.subtitle": "ヤシの木の入り江、新鮮なシーフード、季節にはホエールウォッチングも",
+    "hero.s6.tagline": "ウナワトゥナ・ジャングルビーチ",
+    "hero.s6.title": "エメラルドの海へ飛び込もう",
+    "hero.s6.subtitle": "ジャングルに囲まれた南海岸で泳ぎやシュノーケリングを",
 
     // Tour Builder
     "tour.tagline": "あなたの旅を設計する",

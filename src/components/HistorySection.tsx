@@ -35,7 +35,7 @@ const TiltCard = ({ site, index, onClick }: { site: Site; index: number; onClick
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
-      transition={{ delay: index * 0.2, duration: 0.6 }}
+      transition={{ delay: (index % 4) * 0.12, duration: 0.6 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setTilt({ x: 0, y: 0 })}
       style={{
@@ -54,10 +54,10 @@ const TiltCard = ({ site, index, onClick }: { site: Site; index: number; onClick
         />
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-      <div className="absolute bottom-0 left-0 right-0 p-6">
-        <p className="text-accent text-sm font-medium tracking-wider uppercase mb-1">{site.subtitle}</p>
-        <h3 className="font-serif text-3xl font-bold text-white mb-2">{site.name}</h3>
-        <p className="text-white/70 text-sm leading-relaxed">{site.description}</p>
+      <div className="absolute bottom-0 left-0 right-0 p-5 xl:p-6">
+        <p className="text-accent text-xs xl:text-sm font-medium tracking-wider uppercase mb-1">{site.subtitle}</p>
+        <h3 className="font-serif text-2xl xl:text-3xl font-bold text-white mb-2 leading-tight">{site.name}</h3>
+        <p className="text-white/70 text-sm leading-relaxed line-clamp-3">{site.description}</p>
       </div>
     </motion.div>
   );
@@ -97,10 +97,10 @@ const HistorySection = () => {
         </motion.div>
 
         <Dialog open={!!selectedSite} onOpenChange={(open) => !open && setSelectedSite(null)}>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {isLoadingSites && customSites.length === 0 ? (
               // Skeleton cards while loading
-              Array.from({ length: 3 }).map((_, i) => (
+              Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="aspect-[3/4] rounded-2xl bg-muted animate-pulse relative overflow-hidden">
                   <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3">
                     <div className="h-4 w-24 bg-foreground/10 rounded" />

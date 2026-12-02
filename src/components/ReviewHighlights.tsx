@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Star, Quote, ArrowRight, X } from "lucide-react";
 import { useLanguage } from "@/context/useLanguage";
 import { formatReviewDateTime } from "@/hooks/useAdminData";
-import { useCombinedReviews } from "@/hooks/useCombinedReviews";
+import { useCombinedReviews, type DisplayReview } from "@/hooks/useCombinedReviews";
 import { GoogleIcon, ReviewerPhoto, ReviewSourceBadge } from "@/components/reviews/ReviewParts";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -11,13 +11,21 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 // "Traveler Stories" section (Testimonials.tsx) further down the page.
 const HIGHLIGHT_COUNT = 3;
 
+/** Newest reviews first, but always keep the newest Google review in view */
+const pickHighlights = (all: DisplayReview[]) => {
+  const top = all.slice(0, HIGHLIGHT_COUNT);
+  const google = all.find((r) => r.source === "google");
+  if (!google || top.includes(google)) return top;
+  return [...top.slice(0, HIGHLIGHT_COUNT - 1), google];
+};
+
 const ReviewHighlights = () => {
   const { t, language } = useLanguage();
   // Website reviews and Google reviews together, newest first
   const { reviews, averageRating, totalCount, websiteCount, googleCount, googleProfileUrl, isLoading } = useCombinedReviews();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const highlights = reviews.slice(0, HIGHLIGHT_COUNT);
+  const highlights = pickHighlights(reviews);
 
   // No reviews yet: hide the section instead of showing an empty block
   if (!isLoading && reviews.length === 0) return null;

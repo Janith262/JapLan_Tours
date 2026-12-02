@@ -43,10 +43,10 @@ const GoogleReviewsStatus = () => {
   } else if (data) {
     const shown = data.reviews.filter((r) => r.comment).length;
     icon = <CheckCircle2 size={18} className="text-[#06C755]" />;
-    title = `Google reviews connected: ${data.totalReviewCount} reviews${
+    title = `Google reviews connected: ${data.totalReviewCount} review${data.totalReviewCount === 1 ? "" : "s"}${
       data.averageRating ? `, average ${data.averageRating.toFixed(1)}` : ""
     }`;
-    detail = `${shown} with text are shown on the website next to your own reviews (star-only reviews count toward the rating). They refresh automatically every 6 hours. Manage or reply to them in Google Business Profile.`;
+    detail = `${shown} ${shown === 1 ? "review with text is" : "reviews with text are"} shown on the website next to your own reviews (star-only reviews count toward the rating). They refresh automatically every 6 hours. Manage or reply to them in Google Business Profile.`;
     tone = "border-[#06C755]/30 bg-[#06C755]/5";
   }
 

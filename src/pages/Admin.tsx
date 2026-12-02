@@ -138,9 +138,16 @@ const Admin = () => {
               Admin Portal
             </span>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2 text-muted-foreground hover:text-foreground">
-            <LogOut size={16} /> Logout
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button asChild variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+              <Link to="/">
+                <Home size={16} /> Home
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2 text-muted-foreground hover:text-foreground">
+              <LogOut size={16} /> Logout
+            </Button>
+          </div>
         </div>
       </header>
 

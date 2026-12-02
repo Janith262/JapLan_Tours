@@ -12,7 +12,8 @@
  * Without them it answers { configured: false, reviews: [] } and the site
  * simply shows its own reviews.
  */
-import type { GoogleReview, GoogleReviewsResponse } from "../src/lib/googleReviews";
+// ".js" is required by Vercel's Node ESM type-check; TypeScript maps it to googleReviews.ts
+import type { GoogleReview, GoogleReviewsResponse } from "../src/lib/googleReviews.js";
 
 const STARS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 const MAX_PAGES = 20; // 50 reviews per page

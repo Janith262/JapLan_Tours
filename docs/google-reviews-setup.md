@@ -70,6 +70,10 @@ GOOGLE_LOCATION_ID=...
 
 Keep them private. They give read and reply access to the Business Profile.
 
+Tip: with the client ID and secret already in `.env.local`, run
+`node scripts/google-auth.mjs --save` instead. It writes the refresh token and
+both IDs straight into `.env.local`, so the token never appears on screen.
+
 ## 5. Add the keys to Vercel
 
 1. Vercel → the JapLan Tours project → **Settings → Environment Variables**.

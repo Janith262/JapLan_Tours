@@ -7,14 +7,28 @@
 // Usage (from the project folder):
 //   GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node scripts/google-auth.mjs
 // or put those two lines in .env.local and run: node scripts/google-auth.mjs
+//
+// Add --save to write the new values straight into .env.local instead of
+// printing them (the refresh token then never appears on screen).
 import http from "node:http";
 import crypto from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { exec } from "node:child_process";
 
 const PORT = 5555;
 const REDIRECT_URI = `http://127.0.0.1:${PORT}`;
 const SCOPE = "https://www.googleapis.com/auth/business.manage";
+const SAVE = process.argv.includes("--save");
+
+/** Set KEY=value lines in .env.local (replacing existing ones), readable only by you */
+const saveToEnvLocal = (values) => {
+  let text = existsSync(".env.local") ? readFileSync(".env.local", "utf8") : "";
+  for (const [key, value] of Object.entries(values)) {
+    const line = new RegExp(`^${key}=.*$`, "m");
+    text = line.test(text) ? text.replace(line, `${key}=${value}`) : `${text.replace(/\n?$/, "\n")}${key}=${value}\n`;
+  }
+  writeFileSync(".env.local", text, { mode: 0o600 });
+};
 
 const readEnvLocal = () => {
   if (!existsSync(".env.local")) return {};
@@ -68,10 +82,15 @@ const finish = async (code) => {
     );
   }
 
-  console.log("\nSigned in. Keep these values private: they give access to the Business Profile.\n");
-  console.log(`GOOGLE_CLIENT_ID=${clientId}`);
-  console.log(`GOOGLE_CLIENT_SECRET=${clientSecret}`);
-  console.log(`GOOGLE_REFRESH_TOKEN=${tokens.refresh_token}`);
+  if (SAVE) {
+    saveToEnvLocal({ GOOGLE_REFRESH_TOKEN: tokens.refresh_token });
+    console.log(`\nSigned in. GOOGLE_REFRESH_TOKEN saved to .env.local (${tokens.refresh_token.slice(0, 4)}…, ${tokens.refresh_token.length} chars)`);
+  } else {
+    console.log("\nSigned in. Keep these values private: they give access to the Business Profile.\n");
+    console.log(`GOOGLE_CLIENT_ID=${clientId}`);
+    console.log(`GOOGLE_CLIENT_SECRET=${clientSecret}`);
+    console.log(`GOOGLE_REFRESH_TOKEN=${tokens.refresh_token}`);
+  }
 
   const { accounts = [] } = await getJson(
     "https://mybusinessaccountmanagement.googleapis.com/v1/accounts",
@@ -89,9 +108,14 @@ const finish = async (code) => {
   if (found.length === 0) {
     console.log("\nNo business locations found for this Google account. Sign in with the account that owns the Business Profile.");
   } else if (found.length === 1) {
-    console.log(`GOOGLE_ACCOUNT_ID=${found[0].account.name.split("/").pop()}`);
-    console.log(`GOOGLE_LOCATION_ID=${found[0].location.name.split("/").pop()}`);
-    console.log(`\n(Business: ${found[0].location.title})`);
+    const ids = {
+      GOOGLE_ACCOUNT_ID: found[0].account.name.split("/").pop(),
+      GOOGLE_LOCATION_ID: found[0].location.name.split("/").pop(),
+    };
+    if (SAVE) saveToEnvLocal(ids);
+    console.log(`GOOGLE_ACCOUNT_ID=${ids.GOOGLE_ACCOUNT_ID}`);
+    console.log(`GOOGLE_LOCATION_ID=${ids.GOOGLE_LOCATION_ID}`);
+    console.log(`\n(Business: ${found[0].location.title})${SAVE ? "\nBoth IDs saved to .env.local." : ""}`);
   } else {
     console.log("\nThis account manages several businesses. Use the pair for JapLan Tours:\n");
     for (const { account, location } of found) {

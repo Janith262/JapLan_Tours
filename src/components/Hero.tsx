@@ -148,8 +148,9 @@ const Hero = () => {
               <div
                 key={i}
                 aria-hidden={!active}
-                className={`[grid-area:1/1] flex flex-col items-center justify-center transition-[opacity,visibility] duration-1000 ${
-                  active ? "visible opacity-100" : "invisible opacity-0"
+                className={`[grid-area:1/1] flex flex-col items-center justify-center transition-[opacity,visibility] ${
+                  // old text fades out first, then the new text fades in (never both at once)
+                  active ? "visible opacity-100 duration-700 delay-500" : "invisible opacity-0 duration-500 delay-0"
                 }`}
               >
                 <p className="inline-flex items-center justify-center gap-2 rounded-full bg-black/35 backdrop-blur-sm px-4 py-1.5 text-center text-accent font-medium tracking-[0.15em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm mb-6">

@@ -108,7 +108,7 @@ const Hero = () => {
   } as CSSProperties;
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden bg-foreground">
+    <section ref={sectionRef} className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex items-center justify-center overflow-hidden bg-foreground">
       {/* Background photos */}
       <div className="absolute inset-0" aria-hidden="true">
         <AnimatePresence>
@@ -128,7 +128,10 @@ const Hero = () => {
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/45" />
 
-      <div className="relative z-10 container mx-auto px-6 text-center">
+      {/* Phones: text near the top and the button near the bottom, leaving the
+          middle of the photo (e.g. Sigiriya Rock) visible. Tablets/computers:
+          everything centred. */}
+      <div className="relative z-10 container mx-auto px-6 text-center flex flex-col self-stretch pt-24 pb-24 md:block md:self-auto md:py-0">
         {/* All slides' text sits in the same grid cell, so the block keeps the
             height of the longest text and the button never jumps */}
         <motion.div
@@ -153,10 +156,10 @@ const Hero = () => {
                   {s.text && <MapPin size={14} className="shrink-0" />}
                   {copy.tagline}
                 </p>
-                <Title className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-tight mb-4 [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] [text-wrap:balance] [word-break:auto-phrase]">
+                <Title className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-tight mb-4 [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] [text-wrap:balance] [word-break:auto-phrase]">
                   {copy.title}
                 </Title>
-                <p className="text-white/80 text-lg md:text-xl max-w-2xl mx-auto mb-4 font-light [text-shadow:0_1px_10px_rgba(0,0,0,0.6)] [text-wrap:balance] [word-break:auto-phrase]">
+                <p className="text-white/80 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-4 font-light [text-shadow:0_1px_10px_rgba(0,0,0,0.6)] [text-wrap:balance] [word-break:auto-phrase]">
                   {copy.subtitle}
                 </p>
               </div>
@@ -168,7 +171,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.85 }}
-          className="text-white/50 text-base mb-10 font-serif italic"
+          className="text-white/50 text-sm sm:text-base mb-6 md:mb-10 font-serif italic"
         >
           {t("hero.flair")}
         </motion.p>
@@ -177,10 +180,11 @@ const Hero = () => {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1 }}
+          className="mt-auto md:mt-0"
         >
           <a
             href="#tour-builder"
-            className="inline-block bg-accent text-accent-foreground px-7 py-3 text-base sm:px-10 sm:py-4 sm:text-lg rounded-xl font-semibold hover:brightness-110 hover:scale-105 transition-all duration-300 shadow-2xl shadow-accent/30"
+            className="inline-block bg-accent text-accent-foreground px-6 py-2.5 text-sm sm:px-10 sm:py-4 sm:text-lg rounded-xl font-semibold hover:brightness-110 hover:scale-105 transition-all duration-300 shadow-2xl shadow-accent/30"
           >
             {t("hero.cta")}
           </a>

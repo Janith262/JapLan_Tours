@@ -149,7 +149,7 @@ const Hero = () => {
                   active ? "visible opacity-100" : "invisible opacity-0"
                 }`}
               >
-                <p className="inline-flex items-center gap-2 rounded-full bg-black/35 backdrop-blur-sm px-4 py-1.5 text-accent font-medium tracking-[0.3em] uppercase text-xs sm:text-sm mb-6">
+                <p className="inline-flex items-center justify-center gap-2 rounded-full bg-black/35 backdrop-blur-sm px-4 py-1.5 text-center text-accent font-medium tracking-[0.15em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm mb-6">
                   {s.text && <MapPin size={14} className="shrink-0" />}
                   {copy.tagline}
                 </p>
@@ -180,7 +180,7 @@ const Hero = () => {
         >
           <a
             href="#tour-builder"
-            className="inline-block bg-accent text-accent-foreground px-10 py-4 rounded-xl text-lg font-semibold hover:brightness-110 hover:scale-105 transition-all duration-300 shadow-2xl shadow-accent/30"
+            className="inline-block bg-accent text-accent-foreground px-7 py-3 text-base sm:px-10 sm:py-4 sm:text-lg rounded-xl font-semibold hover:brightness-110 hover:scale-105 transition-all duration-300 shadow-2xl shadow-accent/30"
           >
             {t("hero.cta")}
           </a>

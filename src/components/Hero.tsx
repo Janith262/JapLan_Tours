@@ -128,8 +128,8 @@ const Hero = () => {
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/45" />
 
-      {/* Phones: text near the top and the button near the bottom, leaving the
-          middle of the photo (e.g. Sigiriya Rock) visible. Tablets/computers:
+      {/* Phones: text and button sit in the upper part, leaving the lower part
+          of the photo (e.g. Sigiriya Rock) visible. Tablets/computers:
           everything centred. */}
       <div className="relative z-10 container mx-auto px-6 text-center flex flex-col self-stretch pt-24 pb-24 md:block md:self-auto md:py-0">
         {/* All slides' text sits in the same grid cell, so the block keeps the
@@ -180,7 +180,6 @@ const Hero = () => {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1 }}
-          className="mt-auto md:mt-0"
         >
           <a
             href="#tour-builder"
